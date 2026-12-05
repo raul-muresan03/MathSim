@@ -6,7 +6,6 @@ import type { NextRequest } from "next/server";
 // Do not treat these redirects as an authorization boundary.
 
 const PUBLIC_ROUTES = ["/login", "/register", "/"];
-const ADMIN_ROUTES = ["/admin"];
 const STUDENT_ROUTES = ["/student"];
 
 function parseCookieToken(request: NextRequest): { role: string | null; username: string | null } {
@@ -26,12 +25,6 @@ export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const { role } = parseCookieToken(request);
 
-  if (ADMIN_ROUTES.some((r) => pathname.startsWith(r))) {
-    if (role !== "admin") {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-  }
-
   if (STUDENT_ROUTES.some((r) => pathname.startsWith(r))) {
     if (!role) {
       return NextResponse.redirect(new URL("/login", request.url));
@@ -40,8 +33,7 @@ export default function proxy(request: NextRequest) {
 
   if (PUBLIC_ROUTES.some((r) => pathname === r)) {
     if (role) {
-      const dashboard = role === "admin" ? "/admin" : "/student";
-      return NextResponse.redirect(new URL(dashboard, request.url));
+      return NextResponse.redirect(new URL("/student", request.url));
     }
   }
 
@@ -49,5 +41,5 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/student/:path*", "/login", "/register", "/"],
+  matcher: ["/student/:path*", "/login", "/register", "/"],
 };

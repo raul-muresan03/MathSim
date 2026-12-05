@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { AlertTriangle, TrendingUp, Loader2, BookOpen } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { CHAPTER_LABELS, TIMEFRAME_OPTIONS } from "@/lib/constants";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserStats } from "@/hooks/useUserStats";
@@ -100,27 +99,21 @@ export default function StudentStatsPage() {
               )}
             </div>
 
-            {userProfile.trend && userProfile.trend.length > 1 && (
+            {userProfile.trend && userProfile.trend.length > 0 && (
               <div className="bg-slate-50 dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700">
                 <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 mb-6">Evoluția notelor</h3>
-                <div style={{ width: "100%", height: 300 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={userProfile.trend} margin={{ top: 5, right: 15, left: -25, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" />
-                      <XAxis dataKey="sim" tick={{ fontSize: 12, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
-                      <YAxis domain={[0, 10]} tick={{ fontSize: 12, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
-                      <Tooltip
-                        contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.1)", backgroundColor: "var(--background)", color: "var(--foreground)" }}
-                        formatter={(value) => [`${value}/10`, "Notă"]}
-                        labelFormatter={(label) => {
-                          const item = userProfile.trend.find((t) => t.sim === label);
-                          return item ? `${label} (${item.date})` : label;
-                        }}
-                      />
-                      <Line type="monotone" dataKey="score" stroke="#0066ff" strokeWidth={4} dot={{ r: 5 }} activeDot={{ r: 8 }} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
+                <ul className="divide-y divide-slate-200 dark:divide-slate-700">
+                  {userProfile.trend.map((item) => (
+                    <li key={item.sim} className="flex items-center justify-between py-2.5 text-sm">
+                      <span className="font-bold text-slate-700 dark:text-slate-300">
+                        {item.sim} <span className="font-normal text-slate-500 dark:text-slate-400">({item.date})</span>
+                      </span>
+                      <span className="font-extrabold text-[#0066ff] dark:text-blue-400 tabular-nums">
+                        {item.score}/10
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 
