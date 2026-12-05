@@ -9,7 +9,6 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, nullable=False, index=True)
     password = Column(String, nullable=False)
-    role = Column(String, default="student")
     created_at = Column(DateTime, server_default=func.now())
 
     simulations = relationship("Simulation", back_populates="user")

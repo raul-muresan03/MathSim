@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { AlertTriangle, TrendingUp, Loader2, BookOpen } from "lucide-react";
 import { CHAPTER_LABELS, TIMEFRAME_OPTIONS } from "@/lib/constants";
-import { useAuth } from "@/hooks/useAuth";
+import { getStoredUser } from "@/lib/auth";
+import { useHydrated } from "@/hooks/useHydrated";
 import { useUserStats } from "@/hooks/useUserStats";
 
 export default function StudentStatsPage() {
-  const user = useAuth();
+  const mounted = useHydrated();
+  const user = mounted ? getStoredUser() : null;
   const [profileTimeframe, setProfileTimeframe] = useState<number | null>(30);
   const { stats: userProfile, loading: profileLoading } = useUserStats(user?.username, profileTimeframe ?? undefined);
 

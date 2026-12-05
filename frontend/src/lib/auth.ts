@@ -1,5 +1,4 @@
 export interface StoredUser {
-  role: string;
   username: string;
   access_token: string;
 }
@@ -20,7 +19,7 @@ export function getStoredUser(): StoredUser | null {
     const raw = localStorage.getItem("currentUser");
     if (!raw) return null;
     const user = JSON.parse(raw);
-    if (!user.access_token || !user.username || !user.role) return null;
+    if (!user.access_token || !user.username) return null;
     return user;
   } catch {
     return null;

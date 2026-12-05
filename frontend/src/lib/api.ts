@@ -13,7 +13,6 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 // Auth
 
 export interface LoginResponse {
-  role: string;
   username: string;
   access_token: string;
   token_type: string;
@@ -29,7 +28,6 @@ export async function login(username: string, password: string): Promise<LoginRe
 
 export interface RegisterResponse {
   message: string;
-  role: string;
   username: string;
   access_token: string;
   token_type: string;
