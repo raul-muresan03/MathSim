@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import User, Simulation
+from models import User
 from schemas import LoginRequest
-from dependencies import verify_password, get_password_hash, create_access_token, get_current_user
+from dependencies import verify_password, get_password_hash, create_access_token
 
 router = APIRouter(prefix="/api", tags=["auth"])
 
@@ -14,9 +14,8 @@ async def login(request: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == request.username).first()
     if not user or not verify_password(request.password, user.password):
         raise HTTPException(status_code=401, detail="Username sau parolă incorectă.")
-    access_token = create_access_token(data={"sub": user.username, "role": user.role})
+    access_token = create_access_token(data={"sub": user.username})
     return {
-        "role": user.role,
         "username": user.username,
         "access_token": access_token,
         "token_type": "bearer",
@@ -31,25 +30,14 @@ async def register(request: LoginRequest, db: Session = Depends(get_db)):
     if existing_user:
         raise HTTPException(status_code=400, detail="Acest username există deja.")
     hashed_password = get_password_hash(request.password)
-    new_user = User(username=request.username, password=hashed_password, role="student")
+    new_user = User(username=request.username, password=hashed_password)
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
-    access_token = create_access_token(data={"sub": new_user.username, "role": new_user.role})
+    access_token = create_access_token(data={"sub": new_user.username})
     return {
         "message": "Cont creat cu succes!",
-        "role": new_user.role,
         "username": new_user.username,
         "access_token": access_token,
         "token_type": "bearer",
     }
-
-
-@router.delete("/account")
-async def delete_own_account(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    sims = db.query(Simulation).filter(Simulation.user_id == current_user.id).all()
-    for s in sims:
-        db.delete(s)
-    db.delete(current_user)
-    db.commit()
-    return {"message": "Contul a fost șters cu succes."}

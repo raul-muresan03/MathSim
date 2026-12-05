@@ -63,12 +63,7 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
         : await apiRegister(username, password);
 
       setStoredUser(data);
-
-      if (data.role === "admin") {
-        router.push("/admin");
-      } else {
-        router.push("/student");
-      }
+      router.push("/student");
     } catch (err) {
       const message = err instanceof Error ? err.message : undefined;
       setErrors({ form: message || "Eroare de conexiune la server." });

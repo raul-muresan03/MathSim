@@ -6,42 +6,34 @@ import type { NextRequest } from "next/server";
 // Do not treat these redirects as an authorization boundary.
 
 const PUBLIC_ROUTES = ["/login", "/register", "/"];
-const ADMIN_ROUTES = ["/admin"];
 const STUDENT_ROUTES = ["/student"];
 
-function parseCookieToken(request: NextRequest): { role: string | null; username: string | null } {
+function parseCookieToken(request: NextRequest): { username: string | null } {
   const token = request.cookies.get("auth_token")?.value;
-  if (!token) return { role: null, username: null };
+  if (!token) return { username: null };
   try {
     const parts = token.split(".");
-    if (parts.length !== 3) return { role: null, username: null };
+    if (parts.length !== 3) return { username: null };
     const payload = JSON.parse(atob(parts[1]));
-    return { role: payload.role || null, username: payload.sub || null };
+    return { username: payload.sub || null };
   } catch {
-    return { role: null, username: null };
+    return { username: null };
   }
 }
 
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const { role } = parseCookieToken(request);
-
-  if (ADMIN_ROUTES.some((r) => pathname.startsWith(r))) {
-    if (role !== "admin") {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-  }
+  const { username } = parseCookieToken(request);
 
   if (STUDENT_ROUTES.some((r) => pathname.startsWith(r))) {
-    if (!role) {
+    if (!username) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
   }
 
   if (PUBLIC_ROUTES.some((r) => pathname === r)) {
-    if (role) {
-      const dashboard = role === "admin" ? "/admin" : "/student";
-      return NextResponse.redirect(new URL(dashboard, request.url));
+    if (username) {
+      return NextResponse.redirect(new URL("/student", request.url));
     }
   }
 
@@ -49,5 +41,5 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/student/:path*", "/login", "/register", "/"],
+  matcher: ["/student/:path*", "/login", "/register", "/"],
 };

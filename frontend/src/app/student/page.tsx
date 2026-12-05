@@ -4,7 +4,6 @@ import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Calculator, Loader2 } from "lucide-react";
 import { generateSimulation } from "@/lib/api";
-import { useAuth } from "@/hooks/useAuth";
 import { useChapters } from "@/hooks/useChapters";
 
 const MATH_CHAPTERS = [
@@ -25,7 +24,6 @@ const COLOR_MAP: Record<string, { bg: string; border: string; text: string; dot:
 
 export default function StudentDashboard() {
   const router = useRouter();
-  useAuth();
   const { gridsByChapter: chapterCounts, loading: isPageLoading } = useChapters();
   const [numQuizzes, setNumQuizzes] = useState(30);
   const [isLoading, setIsLoading] = useState(false);

@@ -13,7 +13,6 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 // Auth
 
 export interface LoginResponse {
-  role: string;
   username: string;
   access_token: string;
   token_type: string;
@@ -29,7 +28,6 @@ export async function login(username: string, password: string): Promise<LoginRe
 
 export interface RegisterResponse {
   message: string;
-  role: string;
   username: string;
   access_token: string;
   token_type: string;
@@ -87,8 +85,6 @@ export async function gradeSimulation(sessionId: string, answers: { grid_id: str
   });
 }
 
-// Admin
-
 export interface UserStatsResponse {
   username: string;
   total_simulations: number;
@@ -104,61 +100,6 @@ export interface UserStatsResponse {
 export async function getUserStats(username: string, days?: number): Promise<UserStatsResponse> {
   const query = days !== undefined ? `?days=${days}` : "";
   return request<UserStatsResponse>(`/api/users/${username}/stats${query}`, {
-    headers: getAuthHeaders(),
-  });
-}
-
-export interface AdminStatsResponse {
-  total_users: number;
-  total_simulations: number;
-  total_grids_solved: number;
-  total_grids_generated: number;
-  total_study_hours: number;
-  avg_score: number;
-  avg_elapsed_min: number;
-  activity_chart: { zi: string; simulari: number; studenti: number }[];
-  easiest_chapter: string | null;
-  easiest_correct_count: number;
-  hardest_chapter: string | null;
-  hardest_wrong_count: number;
-}
-
-export async function getAdminStats(): Promise<AdminStatsResponse> {
-  return request<AdminStatsResponse>("/api/stats", {
-    headers: getAuthHeaders(),
-  });
-}
-
-export interface UserListItem {
-  name: string;
-  simulari: number;
-  grile: number;
-  media: string;
-}
-
-export async function getUsers(limit: number = 50, offset: number = 0): Promise<{ users: UserListItem[]; total: number }> {
-  return request<{ users: UserListItem[]; total: number }>(`/api/users?limit=${limit}&offset=${offset}`, {
-    headers: getAuthHeaders(),
-  });
-}
-
-export async function promoteUser(username: string): Promise<{ message: string }> {
-  return request(`/api/users/${username}/role`, {
-    method: "PUT",
-    headers: getAuthHeaders(),
-  });
-}
-
-export async function deleteUser(username: string): Promise<{ message: string }> {
-  return request(`/api/users/${username}`, {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  });
-}
-
-export async function deleteAccount(): Promise<{ message: string }> {
-  return request("/api/account", {
-    method: "DELETE",
     headers: getAuthHeaders(),
   });
 }

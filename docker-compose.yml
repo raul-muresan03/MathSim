@@ -45,39 +45,5 @@ services:
       timeout: 5s
       retries: 10
 
-  postgres-test:
-    image: postgres:17-alpine
-    profiles: ["test"]
-    environment:
-      POSTGRES_USER: mathsim_test
-      POSTGRES_PASSWORD: mathsim_test_only
-      POSTGRES_DB: mathsim_test
-    tmpfs:
-      - /var/lib/postgresql/data
-    networks: [test]
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "mathsim_test", "-d", "mathsim_test"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  tests:
-    profiles: ["test"]
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-      target: test
-    environment:
-      TEST_DATABASE_URL: postgresql://mathsim_test:mathsim_test_only@postgres-test:5432/mathsim_test
-      SECRET_KEY: mathsim_test_key_not_for_production
-    depends_on:
-      postgres-test:
-        condition: service_healthy
-    networks: [test]
-
 volumes:
   postgres_data:
-
-networks:
-  test:
-    internal: true

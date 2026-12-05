@@ -3,34 +3,35 @@ import random
 import secrets
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List
-
-from sqlalchemy.orm import Session
 
 from models import SessionData
+from schemas import StudentAnswer
+from sqlalchemy.orm import Session
 
-ROOT_DIR = Path(__file__).parent.parent
+ROOT_DIR: Path = Path(__file__).parent.parent
 INVENTORY_PATH = ROOT_DIR / "data" / "inventory.json"
-SESSION_TTL = timedelta(hours=24)
+SESSION_MAX_DURATION = timedelta(hours=24)
 
-
-def _load_inventory() -> List[dict]:
+def _load_inventory() -> list[dict]:
     if not INVENTORY_PATH.exists():
         return []
     with open(INVENTORY_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
 
+def _save_session(db: Session, selected: list[dict]) -> str:
+    session_id = f"sim_{secrets.token_hex(8)}"
+    while db.query(SessionData).filter(SessionData.session_id == session_id).first():
+        session_id = f"sim_{secrets.token_hex(8)}"
 
-def _scan_inventory() -> list:
-    return _load_inventory()
+    session_record = SessionData(session_id=session_id, data_json=json.dumps(selected))
+    db.query(SessionData).filter(SessionData.created_at < datetime.now() - SESSION_MAX_DURATION).delete()
+    db.add(session_record)
+    db.commit()
 
+    return session_id
 
-def create_simulation_session(db: Session, total_quizzes: int, chapter_weights: Dict[str, float]) -> dict:
-    inventory = _scan_inventory()
-    if not inventory:
-        raise ValueError("No quiz data found on disk.")
-
-    by_chapter: Dict[str, list] = {}
+def _select_grids(inventory: list[dict], total_quizzes: int, chapter_weights: dict[str, float]) -> tuple[list[dict], int]:
+    by_chapter: dict[str, list] = {}
     for item in inventory:
         if not item["has_all_answers"]:
             continue
@@ -73,14 +74,15 @@ def create_simulation_session(db: Session, total_quizzes: int, chapter_weights: 
         used_files.add(candidate["filename"])
         collected += len(candidate["ids"])
 
-    session_id = f"sim_{secrets.token_hex(8)}"
-    while db.query(SessionData).filter(SessionData.session_id == session_id).first():
-        session_id = f"sim_{secrets.token_hex(8)}"
+    return selected, collected
 
-    session_record = SessionData(session_id=session_id, data_json=json.dumps(selected))
-    db.query(SessionData).filter(SessionData.created_at < datetime.now() - SESSION_TTL).delete()
-    db.add(session_record)
-    db.commit()
+def create_simulation_session(db: Session, total_quizzes: int, chapter_weights: dict[str, float]) -> dict:
+    inventory = _load_inventory()
+    if not inventory:
+        raise ValueError("No quiz data found on disk.")
+
+    selected, collected = _select_grids(inventory, total_quizzes, chapter_weights)
+    session_id = _save_session(db, selected)
 
     grids = []
     for item in selected:
@@ -97,28 +99,19 @@ def create_simulation_session(db: Session, total_quizzes: int, chapter_weights: 
         "grids": grids,
     }
 
-
-def grade_session(db: Session, session_id: str, submitted_answers: list) -> dict:
-    session_record = db.query(SessionData).filter(SessionData.session_id == session_id).first()
-    if not session_record:
-        raise KeyError("Session not found or expired.")
-
-    if datetime.now() - session_record.created_at > SESSION_TTL:
-        db.delete(session_record)
-        db.commit()
-        raise KeyError("Session not found or expired.")
-
-    session = json.loads(session_record.data_json)
-
+def _flat_grids(session: list[dict]) -> tuple[dict[str, None | str], dict[str, str], dict[str, str]]:
     correct_answers = {}
     grid_to_chapter = {}
     grid_to_filename = {}
     for item in session:
-        for gid, ans in item["answers"].items():
-            correct_answers[str(gid)] = ans
+        for gid, answer in item["answers"].items():
+            correct_answers[str(gid)] = answer
             grid_to_chapter[str(gid)] = item["chapter"]
             grid_to_filename[str(gid)] = item["filename"]
 
+    return correct_answers, grid_to_chapter, grid_to_filename
+
+def _count_grids(correct_answers: dict[str, None | str], submitted_answers: list[StudentAnswer], grid_to_chapter: dict[str, str], grid_to_filename: dict[str, str]) -> tuple[int, int, list[dict]]:
     total = len(correct_answers)
     correct = 0
     details = []
@@ -137,8 +130,25 @@ def grade_session(db: Session, session_id: str, submitted_answers: list) -> dict
             "expected": expected,
             "is_correct": is_correct,
         })
+    return total, correct, details
 
-    score = round((correct / total) * 10, 2) if total > 0 else 0
+def grade_session(db: Session, session_id: str, submitted_answers: list[StudentAnswer]) -> dict:
+    session_record = db.query(SessionData).filter(SessionData.session_id == session_id).first()
+    if not session_record:
+        raise KeyError("Session not found or expired.")
+
+    if datetime.now() - session_record.created_at > SESSION_MAX_DURATION:
+        db.delete(session_record)
+        db.commit()
+        raise KeyError("Session not found or expired.")
+
+    session = json.loads(session_record.data_json)
+
+    correct_answers, grid_to_chapter, grid_to_filename = _flat_grids(session)
+
+    total, correct, details = _count_grids(correct_answers, submitted_answers, grid_to_chapter, grid_to_filename)
+
+    score: float = round((correct / total) * 10, 2) if total > 0 else 0
 
     db.delete(session_record)
     db.commit()
