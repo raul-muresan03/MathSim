@@ -5,8 +5,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from models import SessionData
-from sqlalchemy.orm import Session
 from schemas import StudentAnswer
+from sqlalchemy.orm import Session
 
 ROOT_DIR: Path = Path(__file__).parent.parent
 INVENTORY_PATH = ROOT_DIR / "data" / "inventory.json"
