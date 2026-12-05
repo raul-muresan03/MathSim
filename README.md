@@ -25,8 +25,8 @@ dashboard, showing score trends and chapter accuracy for the last 30 days or all
 
 ![Student progress and per-chapter accuracy in dark mode](docs/statistics.png)
 
-The platform also includes persistent dark mode and an admin panel for global
-statistics and user management, with separate student and administrator access.
+The platform follows your system dark mode preference via CSS and focuses on a
+streamlined student workflow.
 
 ## How it works
 
@@ -115,7 +115,7 @@ use separate commits.
 |-------|------------|
 | CV / OCR | Python 3.12, OpenCV, Tesseract, PyMuPDF |
 | Backend | Python 3.12, FastAPI, SQLAlchemy, psycopg, PostgreSQL, JWT, bcrypt |
-| Frontend | Node.js 24, Next.js 16.4, React 19, TypeScript, Tailwind CSS, Recharts |
+| Frontend | Node.js 24, Next.js 16.5, React 19, TypeScript, Tailwind CSS |
 | Infrastructure | Docker Compose, PostgreSQL 17 locally, Vercel Hobby Services, Neon Free |
 
 ## Run locally
@@ -171,28 +171,7 @@ Outputs go to `data/temp/` and `data/processed/`; `--clean` deletes previous out
 Preparing `frontend/public/grids/` and `backend/data/inventory.json` from them
 is a separate step.
 
-## Testing and performance
-
-The **70 backend test cases**, including parametrizations, cover authentication,
-student/admin authorization, grading, session expiry, saved statistics and
-database initialization. Run them from the repository root with `.env` configured:
-
-```bash
-docker compose --profile test run --rm --build tests
-
-# Remove only the test containers; leave the application's data alone
-docker compose --profile test rm --stop --force postgres-test
-```
-
-Compose supplies a separate, temporary PostgreSQL database (`postgres-test/mathsim_test`)
-and a test-only JWT key. Fixtures reject database URLs outside that service;
-the application database and Neon are never used by this profile.
-
-Backend code coverage has not been measured. Frontend validation has included
-linting, type checking, production builds and browser smoke checks; no automated
-frontend suite is checked into the repository.
-
-### Performance
+## Performance
 
 | Metric | Value |
 |--------|-------|
@@ -206,20 +185,18 @@ frontend suite is checked into the repository.
 The live demo uses one **Vercel Hobby Services** project and **Neon Free**.
 [`vercel.json`](vercel.json) routes `/api/*` to FastAPI and other paths to Next.js
 on the same domain. Database connections use Neon's pooler with SQLAlchemy `NullPool`.
-
-See the [deployment guide](docs/DEPLOYMENT.md) for database initialization,
-environment variables, frontend rebuilds and production checks.
+Initialize the schema manually with `backend/init_db.py` and configure `DATABASE_URL`,
+`SECRET_KEY`, `CORS_ORIGINS`, and `NEXT_PUBLIC_API_URL` in your deployment settings.
 
 ## Project structure
 
 ```text
 MathSim/
-├── backend/                # FastAPI, database models, inventory and pytest suite
+├── backend/                # FastAPI, database models and inventory
 ├── frontend/               # Next.js interface, grid images and chapter manifest
 ├── pipeline/               # Offline PDF segmentation, OCR and answer extraction
 ├── data/                   # Local pipeline inputs and outputs (not tracked)
-├── docs/DEPLOYMENT.md       # Vercel + Neon setup and verification
-├── docker-compose.yml      # Local stack and isolated test profile
+├── docker-compose.yml      # Local stack (frontend, backend, postgres)
 ├── vercel.json             # Production services and routing
 └── .env.example            # Local environment template
 ```
