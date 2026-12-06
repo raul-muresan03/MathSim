@@ -81,7 +81,7 @@ export async function gradeSimulation(sessionId: string, answers: { grid_id: str
   return request("/api/simulation/grade", {
     method: "POST",
     headers: getAuthHeaders(),
-    body: JSON.stringify({ session_id: sessionId, answers, elapsed }),
+    body: JSON.stringify({ session_id: sessionId, answers, elapsed_seconds: elapsed }),
   });
 }
 
