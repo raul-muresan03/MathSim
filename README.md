@@ -23,7 +23,7 @@ Each submission receives a score from 0 to 10 and a per-question breakdown,
 with image previews to revisit mistakes. Saved results feed the statistics
 dashboard, showing score trends and chapter accuracy for the last 30 days or all time.
 
-![Student progress and per-chapter accuracy in dark mode](docs/statistics.png)
+![Student progress and per-chapter accuracy in dark mode](frontend/public/statistics.png)
 
 The platform follows your system dark mode preference via CSS and focuses on a
 streamlined student workflow.

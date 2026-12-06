@@ -1,41 +1,14 @@
+# Environment & secrets
 .env
+
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.pyd
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-!frontend/src/lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
 .venv/
 venv/
-ENV/
-env/
 
-.ipynb_checkpoints
-
-data/
-/docs/*
-!/docs/DEPLOYMENT.md
-logs/
-!logs/.gitkeep
-outputs/
-GEMINI.md
-
+# Local pipeline data & raw assets
+/data/
 *.png
 *.jpg
 *.jpeg
@@ -43,30 +16,19 @@ GEMINI.md
 *.pdf
 *.docx
 
-# Grid images served by the frontend (CDN)
+# Frontend public assets (CDN & README)
 !frontend/public/grids/
 !frontend/public/grids/**
+!frontend/public/*.png
 
-# Landing slideshow images (must deploy with the frontend)
-!frontend/public/step1_pdf_to_png.png
-!frontend/public/step2_segmentation.png
-!frontend/public/step3_ocr_index.png
-!frontend/public/step4_answers.png
-!frontend/public/step5_generator.png
-
-# README screenshots
-!/docs/statistics.png
-!/assets/screenshots/
-!/assets/screenshots/**
-
-# Bundled quiz inventory for the backend (serverless-friendly)
-!backend/data/
-!backend/data/**
-
+# OS & Editors
 Thumbs.db
 Desktop.ini
 .DS_Store
-
 .vscode/
 .idea/
 *.log
+
+# Local agent/author workspace
+.agent/
+.notes/
