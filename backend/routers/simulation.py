@@ -40,7 +40,7 @@ async def grade_simulation(
         total_grids=graded["total"],
         correct=graded["correct"],
         score=graded["score"],
-        elapsed_seconds=result.elapsed or 0,
+        elapsed_seconds=result.elapsed_seconds or 0,
         details_json=json.dumps(graded["details"]),
     )
     db.add(sim)
